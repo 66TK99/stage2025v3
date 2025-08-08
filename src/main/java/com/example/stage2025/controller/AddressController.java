@@ -6,7 +6,9 @@ import com.example.stage2025.service.AddressService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
+// import org.springframework.security.core.Authentication;
+import com.example.stage2025.security.JwtUtils;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,18 +19,23 @@ import java.util.List;
 public class AddressController {
 
     private final AddressService addressService;
+    private final JwtUtils jwtUtils;
 
     // Helper to get client ID from auth
-    private Long getClientId(Authentication auth) {
-        // Replace this with your own logic to get the current client's ID
-        return Long.valueOf(auth.getName());
+    private Long getClientId(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.replace("Bearer ", "");
+            return jwtUtils.getUserId(token);
+        }
+        return null;
     }
 
     /** 1. Create address for current client */
     @PostMapping
     @PreAuthorize("hasRole('CLIENT')")
-    public ResponseEntity<AddressDto> createAddress(Authentication auth, @RequestBody AddressDto dto) {
-        Long clientId = getClientId(auth);
+    public ResponseEntity<AddressDto> createAddress(HttpServletRequest request, @RequestBody AddressDto dto) {
+        Long clientId = getClientId(request);
         AddressDto created = addressService.createAddress(clientId, dto);
         return ResponseEntity.ok(created);
     }
@@ -36,8 +43,8 @@ public class AddressController {
     /** 2. Get all addresses for current client */
     @GetMapping
     @PreAuthorize("hasRole('CLIENT')")
-    public ResponseEntity<List<AddressDto>> listAddresses(Authentication auth) {
-        Long clientId = getClientId(auth);
+    public ResponseEntity<List<AddressDto>> listAddresses(HttpServletRequest request) {
+        Long clientId = getClientId(request);
         List<AddressDto> list = addressService.getAddressesByClientId(clientId);
         return ResponseEntity.ok(list);
     }

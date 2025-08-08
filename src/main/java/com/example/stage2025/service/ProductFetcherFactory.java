@@ -15,6 +15,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.nio.file.Paths;
 import java.util.List;
 
 @Service
@@ -51,7 +52,16 @@ public class ProductFetcherFactory {
     /** Fetch and parse for Excel supplier */
     private List<SupplierProductDto> fetchExcelSupplier(ExcelSupplier s) throws Exception {
         if (s.getFilePath() == null) throw new IllegalStateException("No Excel filePath for supplier: " + s.getName());
-        byte[] payload = Files.readAllBytes(Paths.get(s.getFilePath()));
+        byte[] payload;
+        if (s.getFilePath().startsWith("classpath:")) {
+            String path = s.getFilePath().substring("classpath:".length());
+            try (var is = getClass().getResourceAsStream(path.startsWith("/") ? path : "/" + path)) {
+                if (is == null) throw new IllegalStateException("Classpath resource not found: " + path);
+                payload = is.readAllBytes();
+            }
+        } else {
+            payload = Files.readAllBytes(Paths.get(s.getFilePath()));
+        }
         return parserFor(DataFormat.EXCEL).parse(payload);
     }
 

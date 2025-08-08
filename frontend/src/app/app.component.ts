@@ -7,6 +7,7 @@ import { MatIconModule } from "@angular/material/icon"
 import { MatSidenavModule } from "@angular/material/sidenav"
 import { MatListModule } from "@angular/material/list"
 import { MatMenuModule } from "@angular/material/menu"
+import { MatSnackBarModule } from "@angular/material/snack-bar"
 import { MatBadgeModule } from "@angular/material/badge"
 import { Store } from "@ngrx/store"
 import type { Observable } from "rxjs"
@@ -30,10 +31,11 @@ import type { User } from "./core/models/user.model"
     MatListModule,
     MatMenuModule,
     MatBadgeModule,
+    MatSnackBarModule,
   ],
   template: `
     <div class="app-container">
-      <mat-toolbar color="primary" class="app-toolbar">
+      <mat-toolbar class="app-toolbar">
         <button mat-icon-button (click)="sidenav.toggle()" *ngIf="isAuthenticated$ | async">
           <mat-icon>menu</mat-icon>
         </button>
@@ -122,6 +124,9 @@ import type { User } from "./core/models/user.model"
       position: sticky;
       top: 0;
       z-index: 1000;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      backdrop-filter: blur(12px);
     }
 
     .app-title {
@@ -139,6 +144,8 @@ import type { User } from "./core/models/user.model"
 
     .sidenav {
       width: 250px;
+      background: rgba(255,255,255,0.02) !important;
+      border-right: 1px solid rgba(255,255,255,0.06);
     }
 
     .main-content {

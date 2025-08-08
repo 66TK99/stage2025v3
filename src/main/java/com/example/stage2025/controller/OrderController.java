@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.example.stage2025.security.JwtUtils;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
 
@@ -19,18 +21,23 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
+    private final JwtUtils jwtUtils;
 
-    // Helper to get client ID from authentication
-    private Long getClientId(Authentication auth) {
-        // Change this logic to extract client ID correctly
-        return Long.valueOf(auth.getName());
+    // Helper to get client ID from JWT
+    private Long getClientId(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.replace("Bearer ", "");
+            return jwtUtils.getUserId(token);
+        }
+        return null;
     }
 
     /** 1. Create an order from cart (client only) */
     @PostMapping("/create")
     @PreAuthorize("hasRole('CLIENT')")
-    public ResponseEntity<OrderDto> createOrder(Authentication auth, @RequestParam Long addressId, @RequestParam double shippingFee) {
-        Long clientId = getClientId(auth);
+    public ResponseEntity<OrderDto> createOrder(HttpServletRequest request, @RequestParam Long addressId, @RequestParam double shippingFee) {
+        Long clientId = getClientId(request);
         OrderDto dto = orderService.createOrderFromCart(clientId, addressId, shippingFee);
         return ResponseEntity.ok(dto);
     }
@@ -38,8 +45,8 @@ public class OrderController {
     /** 2. List all orders for current client */
     @GetMapping
     @PreAuthorize("hasRole('CLIENT')")
-    public ResponseEntity<List<OrderDto>> getClientOrders(Authentication auth) {
-        Long clientId = getClientId(auth);
+    public ResponseEntity<List<OrderDto>> getClientOrders(HttpServletRequest request) {
+        Long clientId = getClientId(request);
         List<OrderDto> orders = orderService.getOrdersByClient(clientId);
         return ResponseEntity.ok(orders);
     }

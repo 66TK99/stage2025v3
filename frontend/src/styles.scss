@@ -1,4 +1,12 @@
-@import '@angular/material/prebuilt-themes/indigo-pink.css';
+/* Futuristic theme: dark minimal with accent */
+:root {
+  --bg: #0b0f19;
+  --card: #111827;
+  --muted: #a0a8c0;
+  --text: #e5e7eb;
+  --primary: #6ee7ff; /* cyan accent */
+  --primary-600: #22d3ee;
+}
 
 * {
   box-sizing: border-box;
@@ -8,11 +16,14 @@ html, body {
   height: 100%;
   margin: 0;
   padding: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-family: Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 body {
-  background-color: #fafafa;
+  background: radial-gradient(1200px 800px at 20% -10%, rgba(34,211,238,0.15), transparent),
+              radial-gradient(900px 600px at 120% 10%, rgba(110,231,255,0.12), transparent),
+              var(--bg);
+  color: var(--text);
 }
 
 .full-width {
@@ -46,16 +57,29 @@ body {
 }
 
 .mat-mdc-card {
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
-  border-radius: 8px !important;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,255,255,0.06) !important;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35) !important;
+  border-radius: 14px !important;
 }
 
-.mat-mdc-button {
-  border-radius: 6px !important;
+.mat-mdc-button, .mat-mdc-raised-button, .mat-mdc-unelevated-button, .mat-mdc-outlined-button {
+  border-radius: 10px !important;
+  text-transform: none !important;
 }
 
-.mat-mdc-raised-button {
-  border-radius: 6px !important;
+.mat-mdc-raised-button.mat-primary, .mat-mdc-unelevated-button.mat-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-600)) !important;
+  color: #0b0f19 !important;
+}
+
+.mat-mdc-form-field-subscript-wrapper, .mat-mdc-form-field-focus-overlay, .mat-mdc-form-field-infix {
+  color: var(--muted);
+}
+
+.mat-mdc-progress-spinner circle, .mat-mdc-progress-bar {
+  stroke: var(--primary) !important;
 }
 
 @media (max-width: 768px) {

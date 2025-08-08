@@ -10,6 +10,9 @@ import { MatInputModule } from "@angular/material/input"
 import { MatSelectModule } from "@angular/material/select"
 import { MatStepperModule } from "@angular/material/stepper"
 import { CartService } from "@core/services/cart.service"
+import { OrderService } from "@core/services/order.service"
+import { AddressService } from "@core/services/address.service"
+import type { Address } from "@core/models/address.model"
 import type { Cart } from "@core/models/cart.model"
 
 @Component({
@@ -186,10 +189,13 @@ export class CheckoutComponent implements OnInit {
   private fb = inject(FormBuilder)
   private cartService = inject(CartService)
   private router = inject(Router)
+  private orderService = inject(OrderService)
+  private addressService = inject(AddressService)
 
   shippingForm: FormGroup
   paymentForm: FormGroup
   cart: Cart | null = null
+  addresses: Address[] = []
 
   constructor() {
     this.shippingForm = this.fb.group({
@@ -210,6 +216,7 @@ export class CheckoutComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadCart()
+    this.addressService.list().subscribe((addrs) => (this.addresses = addrs))
   }
 
   loadCart(): void {
@@ -229,8 +236,19 @@ export class CheckoutComponent implements OnInit {
   }
 
   placeOrder(): void {
-    // Mock order placement
-    console.log("Order placed successfully!")
-    this.router.navigate(["/orders"])
+    if (!this.shippingForm.valid) {
+      this.shippingForm.markAllAsTouched()
+      return
+    }
+    // For backend: must provide addressId and shippingFee via query params.
+    // Here we pass dummy values or integrate with saved addresses feature if available.
+    const addressId = this.addresses[0]?.id ?? 1
+    const shippingFee = 0
+    this.orderService
+      .createOrder(addressId, shippingFee)
+      .subscribe({
+        next: () => this.router.navigate(["/orders"]),
+        error: (e) => console.error("Failed to place order", e),
+      })
   }
 }

@@ -7,6 +7,9 @@ import { MatIconModule } from "@angular/material/icon"
 import { MatFormFieldModule } from "@angular/material/form-field"
 import { MatInputModule } from "@angular/material/input"
 import { MatDialogModule, MatDialog } from "@angular/material/dialog"
+import { MatSnackBar } from "@angular/material/snack-bar"
+import { AddressService } from "@core/services/address.service"
+import type { Address } from "@core/models/address.model"
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner"
 
 @Component({
@@ -145,8 +148,10 @@ import { MatProgressSpinnerModule } from "@angular/material/progress-spinner"
 })
 export class AddressesComponent implements OnInit {
   private dialog = inject(MatDialog)
+  private snackBar = inject(MatSnackBar)
+  private addressService = inject(AddressService)
 
-  addresses: any[] = []
+  addresses: Address[] = []
   loading = true
 
   ngOnInit(): void {
@@ -154,36 +159,15 @@ export class AddressesComponent implements OnInit {
   }
 
   loadAddresses(): void {
-    // Mock data
-    setTimeout(() => {
-      this.addresses = [
-        {
-          id: 1,
-          label: "Home",
-          firstName: "John",
-          lastName: "Doe",
-          address: "123 Main St",
-          city: "Anytown",
-          postalCode: "12345",
-          country: "USA",
-          phone: "+1 234 567 8900",
-          isDefault: true,
-        },
-        {
-          id: 2,
-          label: "Work",
-          firstName: "John",
-          lastName: "Doe",
-          address: "456 Business Ave",
-          city: "Business City",
-          postalCode: "67890",
-          country: "USA",
-          phone: "+1 234 567 8901",
-          isDefault: false,
-        },
-      ]
-      this.loading = false
-    }, 1000)
+    this.addressService.list().subscribe({
+      next: (addresses) => {
+        this.addresses = addresses
+        this.loading = false
+      },
+      error: () => {
+        this.loading = false
+      },
+    })
   }
 
   openAddressDialog(address?: any): void {
@@ -196,7 +180,12 @@ export class AddressesComponent implements OnInit {
   }
 
   deleteAddress(id: number): void {
-    this.addresses = this.addresses.filter((addr) => addr.id !== id)
+    this.addressService.delete(id).subscribe({
+      next: () => {
+        this.snackBar.open("Address deleted", "Close", { duration: 3000 })
+        this.loadAddresses()
+      },
+    })
   }
 
   setDefault(id: number): void {

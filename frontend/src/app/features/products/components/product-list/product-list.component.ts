@@ -79,7 +79,13 @@ export class ProductListComponent implements OnInit {
   }
 
   onCategoryChange(): void {
-    this.filterProducts()
+    if (this.selectedCategory) {
+      this.productService.getProductsFiltered({ category: this.selectedCategory }).subscribe((prods) => {
+        this.filteredProducts = prods
+      })
+    } else {
+      this.filteredProducts = this.products
+    }
   }
 
   filterProducts(): void {

@@ -18,7 +18,7 @@ export class AuthEffects {
             ofType(AuthActions.login),
             exhaustMap(({ request }) =>
                 this.authService.login(request).pipe(
-                    mergeMap((response : any) => {
+                    mergeMap((response) => {
                         if (response && response.status === "OTP_REQUIRED") {
                             // Redirect to verify-otp page with email as query param
                             this.router.navigate(["/auth/verify-otp"], {
@@ -26,7 +26,7 @@ export class AuthEffects {
                             });
                             return [
                                 AuthActions.loginRequiresOTP({ email: request.identifier }),
-                                AuthActions.loginSuccess({ message: "OTP sent to your email. Please verify." })
+                                AuthActions.loginSuccess({ message: response.message || "OTP sent to your email. Please verify." })
                             ];
                         } else {
                             // If backend returns a JWT, handle that here (future)
@@ -191,5 +191,18 @@ export class AuthEffects {
                 })
             ),
         { dispatch: false }
+    );
+
+    // --- CHECK AUTH STATUS ---
+    checkAuthStatus$ = createEffect(() =>
+        this.actions$.pipe(
+            ofType(AuthActions.checkAuthStatus),
+            exhaustMap(() =>
+                this.authService.getCurrentUser().pipe(
+                    map((user) => AuthActions.loadUserSuccess({ user })),
+                    catchError(() => of(AuthActions.logout()))
+                )
+            )
+        )
     );
 }

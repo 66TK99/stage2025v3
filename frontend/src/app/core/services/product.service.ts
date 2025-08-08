@@ -20,7 +20,15 @@ export class ProductService {
   }
 
   getProductsByCategory(categoryName: string): Observable<Product[]> {
-    return this.http.get<Product[]>(`${this.apiUrl}/products/category/${categoryName}`)
+    // Backend expects category as query param: /api/products?category=NAME
+    return this.http.get<Product[]>(`${this.apiUrl}/products`, {
+      params: { category: categoryName },
+    })
+  }
+
+  // Optional combined filter support (category and supplier)
+  getProductsFiltered(params: { category?: string; supplier?: string }): Observable<Product[]> {
+    return this.http.get<Product[]>(`${this.apiUrl}/products`, { params: { ...params } })
   }
 
   createProduct(product: Partial<Product>): Observable<Product> {

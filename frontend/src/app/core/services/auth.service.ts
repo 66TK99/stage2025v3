@@ -3,7 +3,7 @@ import { HttpClient } from "@angular/common/http"
 import type { Observable } from "rxjs"
 import { environment } from "@environments/environment"
 import type { LoginRequest, SignupRequest, OtpVerifyRequest, JwtResponse, User } from "../models/user.model"
-import {map} from "rxjs/operators";
+import { map } from "rxjs/operators"
 
 @Injectable({
   providedIn: "root",
@@ -13,24 +13,20 @@ export class AuthService {
   private apiUrl = `${environment.apiUrl}/api/auth`
 
   signup(request: SignupRequest): Observable<string> {
-    return this.http.post<string>(`${this.apiUrl}/signup`, request)
+    return this.http.post<{ status: string; message: string }>(`${this.apiUrl}/signup`, request).pipe(
+      map((res) => res.message)
+    )
   }
 
   verifyEmail(request: OtpVerifyRequest): Observable<string> {
-    return this.http.post<string>(`${this.apiUrl}/verify-email`, request)
+    return this.http.post<{ status: string; message: string }>(`${this.apiUrl}/verify-email`, request).pipe(
+      map((res) => res.message)
+    )
   }
 
   // Update login method to handle OTP response
-  login(request: LoginRequest): Observable<string> {
-    return this.http.post<string>(`${this.apiUrl}/login`, request).pipe(
-        map(response => {
-          // Check if backend indicates OTP is required
-          if (response === 'OTP_REQUIRED') {
-            return 'OTP_REQUIRED';
-          }
-          return response;
-        })
-    );
+  login(request: LoginRequest): Observable<{ status: string; message: string }> {
+    return this.http.post<{ status: string; message: string }>(`${this.apiUrl}/login`, request)
   }
 
   loginVerifyOtp(request: OtpVerifyRequest): Observable<JwtResponse> {
@@ -38,19 +34,25 @@ export class AuthService {
   }
 
   resendOtp(email: string, type: string): Observable<string> {
-    return this.http.post<string>(`${this.apiUrl}/resend-otp`, { email, type })
+    return this.http.post<{ status: string; message: string }>(`${this.apiUrl}/resend-otp`, { email, type }).pipe(
+      map((res) => res.message)
+    )
   }
 
   forgotPassword(email: string): Observable<string> {
-    return this.http.post<string>(`${this.apiUrl}/forgot-password`, { email })
+    return this.http.post<{ status: string; message: string }>(`${this.apiUrl}/forgot-password`, { email }).pipe(
+      map((res) => res.message)
+    )
   }
 
   resetPassword(email: string, otp: string, newPassword: string): Observable<string> {
-    return this.http.post<string>(`${this.apiUrl}/reset-password`, {
-      email,
-      otp,
-      newPassword,
-    })
+    return this.http
+      .post<{ status: string; message: string }>(`${this.apiUrl}/reset-password`, {
+        email,
+        otp,
+        newPassword,
+      })
+      .pipe(map((res) => res.message))
   }
 
   getCurrentUser(): Observable<User> {
